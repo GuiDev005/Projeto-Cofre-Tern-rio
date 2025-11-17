@@ -65,12 +65,12 @@ def mostrar_sequencia(sequencia):
     
 def entrada_jogador(num_digitados):
     
-    # Entrada do jogador
+    # Entrada do jogador clicando o botão
 
     sequencia_jogador = []
     
     for i in range(num_digitados):
-        # MUDANÇA: Inicia em -1 para indicar "nenhuma seleção"
+        # Inicia em -1 para indicar "nenhuma seleção"
         selecao_atual = -1
         print(f"--- Digite o {i+1}º dígito ---")
         
@@ -79,11 +79,10 @@ def entrada_jogador(num_digitados):
         while True:
             # Verifica o botão de CICLAR
             if not GPIO.input(botao_ciclo):
-                # MUDANÇA: Lógica (selection + 1) % 3
-                # Se -1, vira 0. Se 0, vira 1. Se 1, vira 2. Se 2, vira 0.
+                # Se -1, nenhum digito. Se 1 clique, vira 0. Se 2, vira 1. Se 3, vira 2, se 3, vira 0.
                 selecao_atual = (selecao_atual + 1) % 3
                 print(f"Seleção atual: {selecao_atual}")
-                time.sleep(pausas) # Anti-debounce
+                time.sleep(pausas)
             
             # Verifica o botão de CONFIRMAR
             if not GPIO.input(botao_comfimar):
@@ -133,10 +132,13 @@ def jogo():
 
     # Tratamento de excessões para evitar erros
     try:
+
+        # Loop até a fase atual chegar na máxima
         while fase_atual<= fase_maxima:
             print(f"\n===== FASE {fase_atual} / {fase_maxima} =====")
             num_digitados = fase_atual
             
+            # Sorteia a sequência para o jogador advinhar
             sequencia_secreta = [random.randint(0, 2) for _ in range(num_digitados)]
             
             
@@ -145,6 +147,7 @@ def jogo():
             
             resposta_jogador = entrada_jogador(num_digitados)
             
+            # Verifica a lista "resposta_jogador", se é igual a lista "sequencia_secreta", que é a sequência do jogo
             if resposta_jogador == sequencia_secreta:
                 ganhou()
                 fase_atual += 1
@@ -152,6 +155,8 @@ def jogo():
                 print(f"Sua resposta: {resposta_jogador}")
                 print(f"Correta era:   {sequencia_secreta}")
                 perdeu()
+
+                # Define a fase como a primeira, voltando do inicio
                 fase_atual = 1 
         
         print("\nPARABÉNS! Você abriu o Cofre Ternário!")
